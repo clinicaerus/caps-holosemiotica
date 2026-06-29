@@ -2,7 +2,7 @@
 
 **OWL ontology for holonic precision medicine — the formal semantic backbone of the CAPS Digital ecosystem.**
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21023177.svg)](https://doi.org/10.5281/zenodo.21023177)
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 [![OWL](https://img.shields.io/badge/OWL-2%20DL-blue.svg)]()
 [![HermiT](https://img.shields.io/badge/Reasoner-HermiT%201.4.x-green.svg)]()
@@ -137,7 +137,7 @@ This ontology includes a formal **mandatory supervision axiom** (`caps:Supervisi
   title        = {CAPS Digital HoloSemiótica Ontology v3.0},
   year         = {2026},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.XXXXXXX},
+  doi          = {10.5281/zenodo.21023177},
   url          = {https://github.com/clinicaerus/caps-holosemiotica}
 }
 ```
