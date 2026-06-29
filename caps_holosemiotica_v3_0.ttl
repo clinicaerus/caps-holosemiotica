@@ -401,11 +401,11 @@ caps:OODAcycle owl:hasKey ( caps:hasPatientID caps:hasTimestamp ) .
 # ═══════════════════════════════════════════════════════════════════════════════
 
 caps:OscarG a caps:Patient ; caps:hasPatientID "ASES-2307-002" ; rdfs:label "Oscar G."@es ; caps:hasLifePhase caps:MiddleAdulthood .
-caps:OscarG_GDH a gdh:HolonicDigitalTwin ; caps:hasPatientID "ASES-2307-002" ; gdh:hasVersion 1 ; gdh:icsg 0.93 ; gdh:ith 6 ; gdh:holonicEntropyH 0.356 .
+caps:OscarG_GDH a gdh:HolonicDigitalTwin ; caps:hasPatientID "ASES-2307-002" ; gdh:hasVersion "1"^^xsd:integer ; gdh:icsg "0.93"^^xsd:float ; gdh:ith "6"^^xsd:integer ; gdh:holonicEntropyH "0.356"^^xsd:float .
 caps:OscarG gdh:hasGDH caps:OscarG_GDH .
 
 caps:Isa a caps:Patient ; caps:hasPatientID "ASES-2604-032" ; rdfs:label "Isa"@es .
-caps:Isa_GDH a gdh:HolonicDigitalTwin ; caps:hasPatientID "ASES-2604-032" ; gdh:hasVersion 1 ; gdh:holonicEntropyH 0.109 .
+caps:Isa_GDH a gdh:HolonicDigitalTwin ; caps:hasPatientID "ASES-2604-032" ; gdh:hasVersion "1"^^xsd:integer ; gdh:holonicEntropyH "0.109"^^xsd:float .
 caps:Isa gdh:hasGDH caps:Isa_GDH .
 
 # ═══════════════════════════════════════════════════════════════════════════════
