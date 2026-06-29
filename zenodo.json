@@ -1,0 +1,53 @@
+{
+  "title": "CAPS Digital HoloSemiótica Ontology v3.0 — OWL ontology for holonic precision medicine",
+  "description": "Formal OWL 2 ontology encoding the epistemological model of Holomedicina® as computable axioms. Serves as the semantic validation layer (Layer 2) of the OODA-MAS clinical multi-agent system (13MIL v7.0). Features: 5 bidirectional holons (H-0 to H-4), HoloSemiotic layer with Index Ψ, 4-layer processing pipeline (EKO/OWL/HoloVM/13MIL), 5 clinical agents, expanded pharmacogenomics (14 CPIC + 9 MTHFR pathway genes), EU AI Act Art. 14 mandatory supervision axiom, and mappings to SNOMED-CT, LOINC, FHIR R4, CPIC, and OBO. Clinically validated on two cases through the full OODA-MAS pipeline (June 2026). 732 triples, 46 OWL classes, 21 object properties, 99 datatype properties, 28 named individuals.",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Carmona Aguirre, Samuel",
+      "affiliation": "UNIMED Consulting, Barcelona, Spain",
+      "orcid": ""
+    }
+  ],
+  "keywords": [
+    "ontology",
+    "OWL",
+    "precision medicine",
+    "personalized medicine",
+    "pharmacogenomics",
+    "holonic systems",
+    "Holomedicina",
+    "clinical decision support",
+    "semantic web",
+    "FHIR",
+    "SNOMED-CT",
+    "LOINC",
+    "CPIC",
+    "EU AI Act",
+    "multi-agent system",
+    "digital twin",
+    "neurodevelopmental disorders",
+    "ADHD",
+    "MTHFR",
+    "methylation cycle"
+  ],
+  "license": {
+    "id": "cc-by-nc-sa-4.0"
+  },
+  "language": "spa",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/clinicaerus/caps-holosemiotica",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/ClawBio/ClawBio",
+      "relation": "references",
+      "scheme": "url"
+    }
+  ],
+  "version": "3.0",
+  "publication_date": "2026-06-28",
+  "access_right": "open"
+}

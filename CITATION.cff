@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this ontology, please cite it as below."
+type: software
+title: "CAPS Digital HoloSemiótica Ontology"
+version: "3.0"
+date-released: "2026-06-28"
+license: CC-BY-NC-SA-4.0
+repository-code: "https://github.com/clinicaerus/caps-holosemiotica"
+url: "https://unimed-consulting.es"
+abstract: >-
+  Formal OWL 2 ontology for holonic precision medicine.
+  Encodes the Holomedicina® epistemological model as computable axioms
+  for the OODA-MAS clinical multi-agent system (13MIL v7.0).
+  Features 5 bidirectional holons, HoloSemiotic layer with Index Ψ,
+  4-layer processing pipeline, expanded pharmacogenomics,
+  and EU AI Act Art. 14 compliance axiom.
+authors:
+  - family-names: "Carmona Aguirre"
+    given-names: "Samuel"
+    affiliation: "UNIMED Consulting"
+    city: "Barcelona"
+    country: "ES"
+keywords:
+  - ontology
+  - OWL
+  - precision medicine
+  - pharmacogenomics
+  - holonic systems
+  - Holomedicina
+  - semantic web
+  - clinical decision support
+  - EU AI Act
+  - FHIR
+  - SNOMED-CT

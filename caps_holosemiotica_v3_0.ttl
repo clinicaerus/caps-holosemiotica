@@ -1,0 +1,416 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+@prefix caps:    <https://unimed.consulting/ontology/caps#> .
+@prefix hm:      <https://unimed.consulting/ontology/holomed#> .
+@prefix tnd:     <https://unimed.consulting/ontology/tnd#> .
+@prefix pgx:     <https://unimed.consulting/ontology/pgx#> .
+@prefix gdh:     <https://unimed.consulting/ontology/gdh#> .
+@prefix causal:  <https://unimed.consulting/ontology/causal#> .
+@prefix holosem: <https://unimed.consulting/ontology/holosemiotica#> .
+@prefix ooda:    <https://unimed.consulting/ontology/ooda#> .
+@prefix pipe:    <https://unimed.consulting/ontology/pipeline#> .
+
+@prefix sct:   <http://snomed.info/id/> .
+@prefix loinc: <https://loinc.org/> .
+@prefix fhir:  <http://hl7.org/fhir/> .
+@prefix cpic:  <https://cpicpgx.org/> .
+@prefix obo:   <http://purl.obolibrary.org/obo/> .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# CAPS Digital HoloSemiotica Ontology v3.0
+# 13MIL v7.0 · OODA-MAS · Pipeline EKO/OWL/HoloVM/13MIL
+# UNIMED Consulting · Holomedicina (2014 / UNESCO 2016)
+# Samuel Carmona Aguirre, MSc
+# Fecha: 2026-06-28 · Extiende: caps_v2.0_completo.ttl
+# IRI: https://unimed.consulting/ontology/caps#
+# Validacion: rdflib + HermiT 1.4.x
+# ═══════════════════════════════════════════════════════════════════════════════
+
+<https://unimed.consulting/ontology/caps>
+    a owl:Ontology ;
+    owl:versionIRI <https://unimed.consulting/ontology/caps/3.0> ;
+    owl:versionInfo "3.0" ;
+    rdfs:label "CAPS Digital HoloSemiotica Ontology v3.0"@es ;
+    rdfs:comment "Ontologia CAPS Digital para OODA-MAS 13MIL v7.0. GDH 5 holones, HoloSemiotica, pipeline 4 capas, 5 agentes, PGx expandido, EU AI Act Art. 14."@es ;
+    owl:imports <https://unimed.consulting/ontology/caps/2.0> ;
+    dcterms:creator "Samuel Carmona Aguirre, MSc" ;
+    dcterms:publisher "UNIMED Consulting" .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PARTE 1 — CLASES FUNDACIONALES
+# ═══════════════════════════════════════════════════════════════════════════════
+
+caps:Patient a owl:Class ; rdfs:label "Sujeto Holonico"@es ;
+    rdfs:comment "Entidad central. Sujeto holonico, no paciente-objeto. IRI Patient por compatibilidad FHIR."@es ;
+    skos:exactMatch sct:125676002 ; skos:exactMatch fhir:Patient .
+
+caps:VitalIdentityNode a owl:Class ; rdfs:label "Nodo de Identidad Vital"@es ;
+    rdfs:comment "Nodo central permanente del grafo holonico. Persiste en todas las evaluaciones G_t."@es ;
+    owl:hasKey ( caps:hasPatientID ) .
+
+caps:hasPatientID a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:range xsd:string ;
+    rdfs:label "ID paciente"@es ; rdfs:comment "ASES-YYMM-XXX / MEN-YYMM-XXX / OTR-YYMM-XXX."@es .
+caps:hasTimestamp a owl:DatatypeProperty ; rdfs:range xsd:dateTime ; rdfs:label "timestamp"@es .
+
+caps:historicidad a owl:DatatypeProperty ; rdfs:domain caps:VitalIdentityNode ; rdfs:range xsd:string ;
+    rdfs:label "historicidad"@es ; rdfs:comment "Como el sujeto vive en primera persona su historia colectiva. Historicidad != historia personal."@es .
+caps:hubIdentidad a owl:DatatypeProperty ; rdfs:domain caps:VitalIdentityNode ; rdfs:range xsd:string ; rdfs:label "hub identidad"@es .
+caps:fortalezasRecursos a owl:DatatypeProperty ; rdfs:domain caps:VitalIdentityNode ; rdfs:range xsd:string ; rdfs:label "fortalezas y recursos"@es .
+caps:phaseTransitionsJSON a owl:DatatypeProperty ; rdfs:domain caps:VitalIdentityNode ; rdfs:range xsd:string ; rdfs:label "transiciones de fase"@es .
+
+caps:LifePhase a owl:Class ; rdfs:label "Fase Vital"@es .
+caps:EarlyChildhood   a owl:Class ; rdfs:subClassOf caps:LifePhase ; rdfs:label "0-3 Neuroplasticidad maxima"@es .
+caps:SchoolAgeAndTND  a owl:Class ; rdfs:subClassOf caps:LifePhase ; rdfs:label "4-12 Escolarizacion y TND"@es .
+caps:Adolescence      a owl:Class ; rdfs:subClassOf caps:LifePhase ; rdfs:label "13-17 Adolescencia"@es .
+caps:YoungAdulthood   a owl:Class ; rdfs:subClassOf caps:LifePhase ; rdfs:label "18-35 Adultez joven"@es .
+caps:MiddleAdulthood  a owl:Class ; rdfs:subClassOf caps:LifePhase ; rdfs:label "36-60 Adultez media"@es .
+caps:ActiveAging      a owl:Class ; rdfs:subClassOf caps:LifePhase ; rdfs:label "61-75 Envejecimiento activo"@es .
+caps:AdvancedAging    a owl:Class ; rdfs:subClassOf caps:LifePhase ; rdfs:label "76+ Envejecimiento avanzado"@es .
+caps:hasLifePhase a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:domain caps:Patient ; rdfs:range caps:LifePhase .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PARTE 2 — 5 HOLONES H-0 a H-4 [NUEVO v3.0]
+# ═══════════════════════════════════════════════════════════════════════════════
+
+caps:Holon a owl:Class ; rdfs:label "Holon"@es ;
+    rdfs:comment "Unidad holonica (Koestler 1967). Simultaneamente todo autonomo Y parte de sistema mayor. Holonico != holistico."@es .
+
+caps:H0_Ecosistemico a owl:Class ; rdfs:subClassOf caps:Holon ; rdfs:label "H-0 Ecosistemico"@es ;
+    rdfs:comment "Macrodeterminantes: urbanismo, politicas publicas, exposoma territorial. Firma diferencial Holomedicina."@es .
+caps:H1_BiologicoMolecular a owl:Class ; rdfs:subClassOf caps:Holon ; rdfs:label "H-1 Biologico-molecular"@es ;
+    rdfs:comment "Genomica (ClawBio), epigenetica, metabolomica, farmacogenomica."@es .
+caps:H2_PsicologicoConductual a owl:Class ; rdfs:subClassOf caps:Holon ; rdfs:label "H-2 Psicologico-conductual"@es ;
+    rdfs:comment "Neurocognicion (CAB CogniFit 22 capacidades), emociones, comportamiento."@es .
+caps:H3_RelacionalFamiliar a owl:Class ; rdfs:subClassOf caps:Holon ; rdfs:label "H-3 Relacional-familiar"@es ;
+    rdfs:comment "FHH, genealogia holonica, carga alostatica transgeneracional."@es .
+caps:H4_DigitalSemiotico a owl:Class ; rdfs:subClassOf caps:Holon ; rdfs:label "H-4 Digital-semiotico"@es ;
+    rdfs:comment "Escaner Semantico Clinico (Huth et al. 2016), mapa representacional cerebral."@es .
+
+caps:hasHolon a owl:ObjectProperty ; rdfs:domain caps:Patient ; rdfs:range caps:Holon .
+caps:informsHolon a owl:ObjectProperty , owl:SymmetricProperty ; rdfs:domain caps:Holon ; rdfs:range caps:Holon ;
+    rdfs:comment "Relacion bidireccional entre holones. Cambio en uno afecta a los demas."@es .
+caps:holonCoherence a owl:DatatypeProperty ; rdfs:domain caps:Holon ; rdfs:range xsd:float ;
+    rdfs:comment "Metrica 0-1 de coherencia interna del holon."@es .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PARTE 3 — PERFIL HOLOFRACTAL (heredado v2.0)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+caps:HoloFractalProfile a owl:Class ; rdfs:label "Perfil HoloFractal"@es ;
+    owl:hasKey ( caps:hasPatientID caps:hasTimestamp ) .
+
+caps:Df_graph a owl:DatatypeProperty ; rdfs:domain caps:HoloFractalProfile ; rdfs:range xsd:float .
+caps:Df_interpretation a owl:DatatypeProperty ; rdfs:domain caps:HoloFractalProfile ; rdfs:range xsd:string .
+caps:globalEfficiency a owl:DatatypeProperty ; rdfs:domain caps:HoloFractalProfile ; rdfs:range xsd:float .
+caps:clusteringCoeff a owl:DatatypeProperty ; rdfs:domain caps:HoloFractalProfile ; rdfs:range xsd:float .
+caps:modularityQ a owl:DatatypeProperty ; rdfs:domain caps:HoloFractalProfile ; rdfs:range xsd:float .
+caps:smallWorldnessSigma a owl:DatatypeProperty ; rdfs:domain caps:HoloFractalProfile ; rdfs:range xsd:float .
+caps:plasticityIndex a owl:DatatypeProperty ; rdfs:domain caps:HoloFractalProfile ; rdfs:range xsd:float .
+caps:primaryTNDMatch a owl:DatatypeProperty ; rdfs:domain caps:HoloFractalProfile ; rdfs:range xsd:string .
+caps:comboFlags a owl:DatatypeProperty ; rdfs:domain caps:HoloFractalProfile ; rdfs:range xsd:string .
+caps:domainDensityJSON a owl:DatatypeProperty ; rdfs:domain caps:HoloFractalProfile ; rdfs:range xsd:string .
+caps:hasHoloFractalProfile a owl:ObjectProperty ; rdfs:domain caps:Patient ; rdfs:range caps:HoloFractalProfile .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PARTE 4 — GDH Gemelo Digital Holonico [RENOMBRADO v3.0: GDC -> GDH]
+# ═══════════════════════════════════════════════════════════════════════════════
+
+gdh:HolonicDigitalTwin a owl:Class ; rdfs:label "Gemelo Digital Holonico (GDH)"@es ;
+    rdfs:comment "Replica computacional del perfil holonico completo (5 holones H-0 a H-4). Evolucion del GDC v2.0."@es ;
+    owl:hasKey ( caps:hasPatientID gdh:hasVersion ) .
+
+gdh:hasVersion a owl:DatatypeProperty ; rdfs:domain gdh:HolonicDigitalTwin ; rdfs:range xsd:integer .
+gdh:gdhID a owl:DatatypeProperty ; rdfs:domain gdh:HolonicDigitalTwin ; rdfs:range xsd:string .
+gdh:iprCalibration a owl:DatatypeProperty ; rdfs:domain gdh:HolonicDigitalTwin ; rdfs:range xsd:float ;
+    rdfs:comment "IPR = Delta_real / Delta_proyectado. -1.0 = no calibrado."@es .
+gdh:holonicEntropyH a owl:DatatypeProperty ; rdfs:domain gdh:HolonicDigitalTwin ; rdfs:range xsd:float ;
+    rdfs:comment "Entropia holonica H. Criterio convergencia OODA-MAS: DeltaH < umbral."@es .
+gdh:icsg a owl:DatatypeProperty ; rdfs:domain gdh:HolonicDigitalTwin ; rdfs:range xsd:float ;
+    rdfs:comment "Indice Confiabilidad Sistema Genomico 0-1. Oscar G: 0.93."@es .
+gdh:ith a owl:DatatypeProperty ; rdfs:domain gdh:HolonicDigitalTwin ; rdfs:range xsd:integer ;
+    rdfs:comment "Indice Triangulacion Historicidad. Fuentes independientes. Oscar G: 6."@es .
+gdh:predictionJSON a owl:DatatypeProperty ; rdfs:domain gdh:HolonicDigitalTwin ; rdfs:range xsd:string .
+gdh:graphSnapshotRef a owl:DatatypeProperty ; rdfs:domain gdh:HolonicDigitalTwin ; rdfs:range xsd:anyURI .
+gdh:hasGDH a owl:ObjectProperty ; rdfs:domain caps:Patient ; rdfs:range gdh:HolonicDigitalTwin .
+
+gdh:InterventionSimulation a owl:Class ; rdfs:label "Simulacion de Intervencion"@es .
+gdh:simulationID a owl:DatatypeProperty ; rdfs:domain gdh:InterventionSimulation ; rdfs:range xsd:string .
+gdh:recommendedScenario a owl:DatatypeProperty ; rdfs:domain gdh:InterventionSimulation ; rdfs:range xsd:string .
+gdh:ippRecommended a owl:DatatypeProperty ; rdfs:domain gdh:InterventionSimulation ; rdfs:range xsd:float .
+gdh:ci80Lower a owl:DatatypeProperty ; rdfs:domain gdh:InterventionSimulation ; rdfs:range xsd:float .
+gdh:ci80Upper a owl:DatatypeProperty ; rdfs:domain gdh:InterventionSimulation ; rdfs:range xsd:float .
+gdh:comparisonTableJSON a owl:DatatypeProperty ; rdfs:domain gdh:InterventionSimulation ; rdfs:range xsd:string .
+gdh:hasSimulation a owl:ObjectProperty ; rdfs:domain gdh:HolonicDigitalTwin ; rdfs:range gdh:InterventionSimulation .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PARTE 5 — CAPA HOLOSEMIOTICA [NUEVO v3.0]
+# ═══════════════════════════════════════════════════════════════════════════════
+
+holosem:HoloSemioticProfile a owl:Class ; rdfs:label "Perfil HoloSemiotico"@es ;
+    rdfs:comment "Perfil semiotico: lenguaje como co-constituyente de identidad. Cibernetica 2o orden."@es .
+
+holosem:indicePsi a owl:DatatypeProperty ; rdfs:domain holosem:HoloSemioticProfile ; rdfs:range xsd:float ;
+    rdfs:label "Indice Psi autopoietico"@es ;
+    rdfs:comment "Autonomia organizacional del sistema holonico. Salud = morfismo Phi coherente. 0-1."@es .
+holosem:cierreOperacional a owl:DatatypeProperty ; rdfs:domain holosem:HoloSemioticProfile ; rdfs:range xsd:boolean ;
+    rdfs:comment "True si Psi >= 0.6 y coherencia inter-holonica >= 0.5."@es .
+holosem:hasHoloSemioticProfile a owl:ObjectProperty ; rdfs:domain caps:Patient ; rdfs:range holosem:HoloSemioticProfile .
+
+holosem:SemioticLevel a owl:Class ; rdfs:label "Nivel Semiotico"@es .
+holosem:Biosemiotico a owl:NamedIndividual , holosem:SemioticLevel ; rdfs:label "Nivel 1 Biosemiotico"@es .
+holosem:LinguisticoAutopoietico a owl:NamedIndividual , holosem:SemioticLevel ; rdfs:label "Nivel 2 Linguistico-autopoietico"@es .
+holosem:CiberneticoReflexivo a owl:NamedIndividual , holosem:SemioticLevel ; rdfs:label "Nivel 3 Cibernetico-reflexivo"@es .
+holosem:NarrativoSimbolico a owl:NamedIndividual , holosem:SemioticLevel ; rdfs:label "Nivel 4 Narrativo-simbolico"@es .
+holosem:EticoLegal a owl:NamedIndividual , holosem:SemioticLevel ; rdfs:label "Nivel 5 Etico-legal"@es .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PARTE 6 — RAZONAMIENTO CAUSAL (heredado v2.0)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+causal:CausalDAG a owl:Class ; rdfs:label "DAG Causal"@es ;
+    owl:hasKey ( caps:hasPatientID causal:dagVersion ) .
+causal:dagID a owl:DatatypeProperty ; rdfs:domain causal:CausalDAG ; rdfs:range xsd:string .
+causal:dagVersion a owl:DatatypeProperty ; rdfs:domain causal:CausalDAG ; rdfs:range xsd:integer .
+causal:dagJSON a owl:DatatypeProperty ; rdfs:domain causal:CausalDAG ; rdfs:range xsd:string .
+causal:mediators a owl:DatatypeProperty ; rdfs:domain causal:CausalDAG ; rdfs:range xsd:string .
+causal:confounders a owl:DatatypeProperty ; rdfs:domain causal:CausalDAG ; rdfs:range xsd:string .
+causal:validatedByClinician a owl:DatatypeProperty ; rdfs:domain causal:CausalDAG ; rdfs:range xsd:boolean .
+causal:hasDAG a owl:ObjectProperty ; rdfs:domain caps:Patient ; rdfs:range causal:CausalDAG .
+
+causal:CausalQuery a owl:Class . causal:CausalQueryType a owl:Class .
+causal:InterventionQuery a owl:NamedIndividual , causal:CausalQueryType ; rdfs:label "Intervencion do(X)"@es .
+causal:CounterfactualQuery a owl:NamedIndividual , causal:CausalQueryType ; rdfs:label "Contrafactico"@es .
+causal:AttributionQuery a owl:NamedIndividual , causal:CausalQueryType ; rdfs:label "Atribucion"@es .
+causal:MediationQuery a owl:NamedIndividual , causal:CausalQueryType ; rdfs:label "Mediacion"@es .
+causal:queryType a owl:ObjectProperty ; rdfs:domain causal:CausalQuery ; rdfs:range causal:CausalQueryType .
+causal:causalProbability a owl:DatatypeProperty ; rdfs:domain causal:CausalQuery ; rdfs:range xsd:float .
+causal:topMediator a owl:DatatypeProperty ; rdfs:domain causal:CausalQuery ; rdfs:range xsd:string .
+causal:interpretation a owl:DatatypeProperty ; rdfs:domain causal:CausalQuery ; rdfs:range xsd:string .
+causal:hasQuery a owl:ObjectProperty ; rdfs:domain causal:CausalDAG ; rdfs:range causal:CausalQuery .
+
+causal:CausalEdge a owl:Class .
+causal:causeNode a owl:DatatypeProperty ; rdfs:domain causal:CausalEdge ; rdfs:range xsd:string .
+causal:effectNode a owl:DatatypeProperty ; rdfs:domain causal:CausalEdge ; rdfs:range xsd:string .
+causal:edgeProbability a owl:DatatypeProperty ; rdfs:domain causal:CausalEdge ; rdfs:range xsd:float .
+causal:mechanism a owl:DatatypeProperty ; rdfs:domain causal:CausalEdge ; rdfs:range xsd:string .
+causal:hasCausalEdge a owl:ObjectProperty ; rdfs:domain causal:CausalDAG ; rdfs:range causal:CausalEdge .
+causal:hasCausalEffect a owl:ObjectProperty ; rdfs:label "tiene efecto causal sobre"@es .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PARTE 7 — NEUROFISIOLOGIA + PGx EXPANDIDO [EXPANDIDO v3.0]
+# ═══════════════════════════════════════════════════════════════════════════════
+
+caps:NeurophysioData a owl:Class . caps:NeurophysioDataType a owl:Class .
+caps:EEGData a owl:NamedIndividual , caps:NeurophysioDataType ; rdfs:label "EEG"@es .
+caps:fMRIData a owl:NamedIndividual , caps:NeurophysioDataType ; rdfs:label "fMRI"@es .
+caps:PGxData a owl:NamedIndividual , caps:NeurophysioDataType ; rdfs:label "PGx"@es .
+caps:WearableData a owl:NamedIndividual , caps:NeurophysioDataType ; rdfs:label "Wearable"@es .
+caps:hasDataType a owl:ObjectProperty ; rdfs:domain caps:NeurophysioData ; rdfs:range caps:NeurophysioDataType .
+caps:Df_signal a owl:DatatypeProperty ; rdfs:domain caps:NeurophysioData ; rdfs:range xsd:float .
+caps:tndSignatureEEG a owl:DatatypeProperty ; rdfs:domain caps:NeurophysioData ; rdfs:range xsd:string .
+caps:thetaBetaRatio a owl:DatatypeProperty ; rdfs:domain caps:NeurophysioData ; rdfs:range xsd:float .
+caps:ippModifierCombined a owl:DatatypeProperty ; rdfs:domain caps:NeurophysioData ; rdfs:range xsd:float .
+caps:ansDysregulation a owl:DatatypeProperty ; rdfs:domain caps:NeurophysioData ; rdfs:range xsd:boolean .
+caps:graphParamsJSON a owl:DatatypeProperty ; rdfs:domain caps:NeurophysioData ; rdfs:range xsd:string .
+caps:hasNeurophysioData a owl:ObjectProperty ; rdfs:domain caps:Patient ; rdfs:range caps:NeurophysioData .
+
+pgx:PGxProfile a owl:Class ; rdfs:label "Perfil Farmacogenomico"@es ;
+    rdfs:comment "14 genes CPIC + 9 MTHFR pathway + genes TND. Fuente: RAW SNP ADNTRO/N-GENE + ClawBio v0.1.3."@es ;
+    owl:hasKey ( caps:hasPatientID ) .
+
+# CPIC 14 genes
+pgx:CYP2D6_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string ; skos:relatedMatch cpic:CYP2D6 .
+pgx:CYP2C19_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string ; skos:relatedMatch cpic:CYP2C19 .
+pgx:CYP2C9_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string ; skos:relatedMatch cpic:CYP2C9 .
+pgx:CYP3A5_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string ; skos:relatedMatch cpic:CYP3A5 .
+pgx:SLCO1B1_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string ; skos:relatedMatch cpic:SLCO1B1 .
+pgx:VKORC1_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string ; skos:relatedMatch cpic:VKORC1 .
+pgx:DPYD_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string ; skos:relatedMatch cpic:DPYD .
+pgx:TPMT_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string ; skos:relatedMatch cpic:TPMT .
+pgx:UGT1A1_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string ; skos:relatedMatch cpic:UGT1A1 .
+pgx:NUDT15_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string .
+pgx:HLA_B_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string .
+pgx:IFNL3_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string .
+pgx:CYP4F2_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string .
+pgx:ABCG2_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string .
+
+# MTHFR pathway 9 genes (ClawBio claw-methylation-cycle v0.1.3)
+pgx:MTHFR_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string ; rdfs:comment "Strand-aware: C677/A1298."@es .
+pgx:MTRR_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string .
+pgx:MTR_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string .
+pgx:CBS_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string .
+pgx:BHMT_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string .
+pgx:SHMT1_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string .
+pgx:MAT1A_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string .
+pgx:VDR_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string .
+
+# Neurocognitivos (heredados v2.0)
+pgx:APOE_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string .
+pgx:COMT_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string .
+pgx:DRD4_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string .
+pgx:SLC6A4_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string .
+pgx:BDNF_genotype a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:string .
+
+# Indices funcionales
+pgx:neuroplasticityIndex a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:float .
+pgx:stressSensitivity a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:float .
+pgx:dopamineEfficiency a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:float .
+pgx:neurodegenRisk a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:float .
+pgx:methylationCapacity a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:float ;
+    rdfs:comment "NUEVO v3.0. Derivado del pathway MTHFR completo. 0-1."@es .
+pgx:ippModifier a owl:DatatypeProperty ; rdfs:domain pgx:PGxProfile ; rdfs:range xsd:float .
+pgx:hasPGxProfile a owl:ObjectProperty ; rdfs:domain caps:Patient ; rdfs:range pgx:PGxProfile .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PARTE 8 — PERFILES TND (heredado v2.0)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+tnd:TNDProfile a owl:Class ; rdfs:label "Perfil TND"@es ; skos:relatedMatch obo:NBO_0000001 .
+tnd:TEAProfile a owl:Class ; rdfs:subClassOf tnd:TNDProfile ; rdfs:label "Perfil TEA"@es .
+tnd:DislexiaProfile a owl:Class ; rdfs:subClassOf tnd:TNDProfile ; rdfs:label "Perfil Dislexia"@es .
+tnd:ACProfile a owl:Class ; rdfs:subClassOf tnd:TNDProfile ; rdfs:label "Perfil Altas Capacidades"@es .
+tnd:TDAHProfile a owl:Class ; rdfs:subClassOf tnd:TNDProfile ; rdfs:label "Perfil TDAH"@es .
+tnd:DoubleExceptionality a owl:Class ; rdfs:subClassOf tnd:TNDProfile ; rdfs:label "2e"@es .
+tnd:TEA_AC a owl:Class ; rdfs:subClassOf tnd:DoubleExceptionality ; owl:intersectionOf ( tnd:TEAProfile tnd:ACProfile ) .
+tnd:Dislexia_AC a owl:Class ; rdfs:subClassOf tnd:DoubleExceptionality ; owl:intersectionOf ( tnd:DislexiaProfile tnd:ACProfile ) .
+tnd:TDAH_Dislexia a owl:Class ; rdfs:subClassOf tnd:DoubleExceptionality ; owl:intersectionOf ( tnd:TDAHProfile tnd:DislexiaProfile ) .
+tnd:TripleExceptionality a owl:Class ; rdfs:subClassOf tnd:TNDProfile ; rdfs:label "3e"@es .
+tnd:TEA_Dislexia_AC a owl:Class ; rdfs:subClassOf tnd:TripleExceptionality ; owl:intersectionOf ( tnd:TEAProfile tnd:DislexiaProfile tnd:ACProfile ) .
+caps:hasTNDProfile a owl:ObjectProperty ; rdfs:domain caps:Patient ; rdfs:range tnd:TNDProfile .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PARTE 9 — PERFIL HOLOMED 8D (heredado v2.0, URIs urn:holomed mapeadas)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+hm:HoloMed8DProfile a owl:Class ; rdfs:label "Perfil HoloMed 8D"@es .
+hm:biologicaDimension a owl:DatatypeProperty ; rdfs:domain hm:HoloMed8DProfile ; rdfs:range xsd:string ; skos:exactMatch <urn:holomed:dimension:biological> .
+hm:psicologicaDimension a owl:DatatypeProperty ; rdfs:domain hm:HoloMed8DProfile ; rdfs:range xsd:string ; skos:exactMatch <urn:holomed:dimension:psychological> .
+hm:socialDimension a owl:DatatypeProperty ; rdfs:domain hm:HoloMed8DProfile ; rdfs:range xsd:string ; skos:exactMatch <urn:holomed:dimension:social> .
+hm:culturalDimension a owl:DatatypeProperty ; rdfs:domain hm:HoloMed8DProfile ; rdfs:range xsd:string ; skos:exactMatch <urn:holomed:dimension:cultural> .
+hm:economicaDimension a owl:DatatypeProperty ; rdfs:domain hm:HoloMed8DProfile ; rdfs:range xsd:string ; skos:exactMatch <urn:holomed:dimension:economic> .
+hm:politicaDimension a owl:DatatypeProperty ; rdfs:domain hm:HoloMed8DProfile ; rdfs:range xsd:string ; skos:exactMatch <urn:holomed:dimension:political> .
+hm:eticaDimension a owl:DatatypeProperty ; rdfs:domain hm:HoloMed8DProfile ; rdfs:range xsd:string ; skos:exactMatch <urn:holomed:dimension:ethical> .
+hm:espiritualDimension a owl:DatatypeProperty ; rdfs:domain hm:HoloMed8DProfile ; rdfs:range xsd:string ; skos:exactMatch <urn:holomed:dimension:spiritual> .
+hm:has8DProfile a owl:ObjectProperty ; rdfs:domain caps:Patient ; rdfs:range hm:HoloMed8DProfile .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PARTE 10 — PIPELINE 4 CAPAS EKO/OWL/HoloVM/13MIL [NUEVO v3.0]
+# ═══════════════════════════════════════════════════════════════════════════════
+
+pipe:ProcessingLayer a owl:Class ; rdfs:label "Capa de Procesamiento"@es .
+pipe:Layer1_EKO a owl:NamedIndividual , pipe:ProcessingLayer ; rdfs:label "Capa 1 EKO"@es ;
+    rdfs:comment "DetectorNovedad: co-ocurrencia anomala en texto. Entropia H(x) > 0.7 activa pipeline."@es .
+pipe:Layer2_OWL a owl:NamedIndividual , pipe:ProcessingLayer ; rdfs:label "Capa 2 OWL"@es ;
+    rdfs:comment "caps_holosemiotica_v2.0.ttl: 789 tripletas, 87 clases. Validacion semantica."@es .
+pipe:Layer3_HoloVM a owl:NamedIndividual , pipe:ProcessingLayer ; rdfs:label "Capa 3 HoloVM"@es ;
+    rdfs:comment "Motor cuantico-simulado PennyLane: QSVM PGx, VQC TND/2e, ARENA Clinica."@es .
+pipe:Layer4_13MIL a owl:NamedIndividual , pipe:ProcessingLayer ; rdfs:label "Capa 4 13MIL"@es ;
+    rdfs:comment "Sintesis GDH 8D. Convergencia por entropia holonica H. Output: Informe Holonico."@es .
+pipe:feedsInto a owl:ObjectProperty , owl:TransitiveProperty ; rdfs:domain pipe:ProcessingLayer ; rdfs:range pipe:ProcessingLayer .
+pipe:Layer1_EKO pipe:feedsInto pipe:Layer2_OWL .
+pipe:Layer2_OWL pipe:feedsInto pipe:Layer3_HoloVM .
+pipe:Layer3_HoloVM pipe:feedsInto pipe:Layer4_13MIL .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PARTE 11 — OODA-MAS 5 AGENTES [NUEVO v3.0, validado 25/06/2026]
+# ═══════════════════════════════════════════════════════════════════════════════
+
+ooda:ClinicalAgent a owl:Class ; rdfs:label "Agente Clinico OODA-MAS"@es .
+ooda:operatesInLayer a owl:ObjectProperty ; rdfs:domain ooda:ClinicalAgent ; rdfs:range pipe:ProcessingLayer .
+ooda:executesPhase a owl:ObjectProperty ; rdfs:domain ooda:ClinicalAgent ; rdfs:range caps:OODAphase .
+
+ooda:Crow a owl:NamedIndividual , ooda:ClinicalAgent ; rdfs:label "Crow AC1"@es ;
+    rdfs:comment "Busqueda PubMed desde perfil holonico."@es ;
+    ooda:operatesInLayer pipe:Layer1_EKO ; ooda:executesPhase caps:ObservePhase .
+ooda:Falcon a owl:NamedIndividual , ooda:ClinicalAgent ; rdfs:label "Falcon AC2"@es ;
+    rdfs:comment "Sintesis + validacion caps_holosemiotica (SNOMED-CT, LOINC, FHIR R4, CPIC)."@es ;
+    ooda:operatesInLayer pipe:Layer2_OWL ; ooda:executesPhase caps:OrientPhase .
+ooda:Finch a owl:NamedIndividual , ooda:ClinicalAgent ; rdfs:label "Finch AC3"@es ;
+    rdfs:comment "DAG causal + ARENA Clinica + ranking hipotesis."@es ;
+    ooda:operatesInLayer pipe:Layer3_HoloVM ; ooda:executesPhase caps:SimulatePhase .
+ooda:Juez a owl:NamedIndividual , ooda:ClinicalAgent ; rdfs:label "Juez AC4"@es ;
+    rdfs:comment "Verificacion coherencia DAG, filtros calidad, ranking final."@es ;
+    ooda:operatesInLayer pipe:Layer3_HoloVM ; ooda:executesPhase caps:DecidePhase .
+ooda:GDH_Integrador a owl:NamedIndividual , ooda:ClinicalAgent ; rdfs:label "GDH AC5"@es ;
+    rdfs:comment "Integracion holonica final. Entropia H como convergencia."@es ;
+    ooda:operatesInLayer pipe:Layer4_13MIL ; ooda:executesPhase caps:ActPhase .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PARTE 12 — CICLO OODA+S+L (heredado v2.0, expandido)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+caps:OODAcycle a owl:Class ; rdfs:label "Ciclo OODA+S+L"@es ;
+    rdfs:comment "OODA de Boyd + Simulate + Learn. Convergencia v7.0: entropia holonica DeltaH < umbral."@es .
+caps:OODAphase a owl:Class .
+caps:ObservePhase a owl:NamedIndividual , caps:OODAphase ; rdfs:label "O Observe"@es .
+caps:OrientPhase a owl:NamedIndividual , caps:OODAphase ; rdfs:label "O Orient"@es .
+caps:SimulatePhase a owl:NamedIndividual , caps:OODAphase ; rdfs:label "S Simulate"@es .
+caps:DecidePhase a owl:NamedIndividual , caps:OODAphase ; rdfs:label "D Decide"@es .
+caps:ActPhase a owl:NamedIndividual , caps:OODAphase ; rdfs:label "A Act"@es .
+caps:LearnPhase a owl:NamedIndividual , caps:OODAphase ; rdfs:label "L Learn"@es .
+caps:IPR a owl:DatatypeProperty ; rdfs:domain caps:OODAcycle ; rdfs:range xsd:float .
+caps:IPP a owl:DatatypeProperty ; rdfs:domain gdh:InterventionSimulation ; rdfs:range xsd:float .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PARTE 13 — EU AI ACT COMPLIANCE [NUEVO v3.0]
+# ═══════════════════════════════════════════════════════════════════════════════
+
+caps:ClinicalSupervision a owl:Class ; rdfs:label "Supervision Clinica"@es ;
+    rdfs:comment "EU AI Act Art. 14. 13MIL = Level B. Supervision: Samuel Carmona Aguirre, MSc."@es .
+caps:supervisorID a owl:DatatypeProperty ; rdfs:domain caps:ClinicalSupervision ; rdfs:range xsd:string .
+caps:supervisionTimestamp a owl:DatatypeProperty ; rdfs:domain caps:ClinicalSupervision ; rdfs:range xsd:dateTime .
+caps:supervisionOutcome a owl:DatatypeProperty ; rdfs:domain caps:ClinicalSupervision ; rdfs:range xsd:string ;
+    rdfs:comment "APPROVED | MODIFIED | REJECTED | REQUIRES_REVIEW"@es .
+caps:aiActLevel a owl:DatatypeProperty ; rdfs:domain caps:ClinicalSupervision ; rdfs:range xsd:string ;
+    rdfs:comment "Level B: apoyo a decision bajo supervision humana."@es .
+caps:hasSupervision a owl:ObjectProperty ; rdfs:domain caps:OODAcycle ; rdfs:range caps:ClinicalSupervision .
+
+caps:SupervisionRequired a owl:Class ; rdfs:label "Supervision Obligatoria"@es ;
+    rdfs:comment "AXIOMA: Todo ciclo OODA-MAS requiere >= 1 ClinicalSupervision antes de emitir informe. UE 2024/1689 Art. 14."@es ;
+    owl:equivalentClass [ a owl:Restriction ; owl:onProperty caps:hasSupervision ; owl:minCardinality "1"^^xsd:nonNegativeInteger ] .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PARTE 14 — MAPEOS VOCABULARIOS ESTANDAR [NUEVO v3.0]
+# ═══════════════════════════════════════════════════════════════════════════════
+
+caps:Patient skos:exactMatch sct:125676002 , fhir:Patient .
+caps:EEGData skos:relatedMatch sct:54550000 .
+pgx:PGxProfile skos:relatedMatch sct:363779003 , fhir:MolecularSequence .
+causal:CausalDAG skos:relatedMatch fhir:ClinicalImpression .
+caps:OODAcycle skos:relatedMatch fhir:Task .
+caps:NeurophysioData skos:relatedMatch loinc:LP36683-8 .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PARTE 15 — owl:hasKey IDENTIDAD
+# ═══════════════════════════════════════════════════════════════════════════════
+
+caps:HoloFractalProfile owl:hasKey ( caps:hasPatientID caps:hasTimestamp ) .
+gdh:HolonicDigitalTwin owl:hasKey ( caps:hasPatientID gdh:hasVersion ) .
+causal:CausalDAG owl:hasKey ( caps:hasPatientID causal:dagVersion ) .
+pgx:PGxProfile owl:hasKey ( caps:hasPatientID ) .
+caps:VitalIdentityNode owl:hasKey ( caps:hasPatientID ) .
+caps:OODAcycle owl:hasKey ( caps:hasPatientID caps:hasTimestamp ) .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PARTE 16 — ABox CASOS VALIDACION v7.0 [NUEVO v3.0]
+# ═══════════════════════════════════════════════════════════════════════════════
+
+caps:OscarG a caps:Patient ; caps:hasPatientID "ASES-2307-002" ; rdfs:label "Oscar G."@es ; caps:hasLifePhase caps:MiddleAdulthood .
+caps:OscarG_GDH a gdh:HolonicDigitalTwin ; caps:hasPatientID "ASES-2307-002" ; gdh:hasVersion 1 ; gdh:icsg 0.93 ; gdh:ith 6 ; gdh:holonicEntropyH 0.356 .
+caps:OscarG gdh:hasGDH caps:OscarG_GDH .
+
+caps:Isa a caps:Patient ; caps:hasPatientID "ASES-2604-032" ; rdfs:label "Isa"@es .
+caps:Isa_GDH a gdh:HolonicDigitalTwin ; caps:hasPatientID "ASES-2604-032" ; gdh:hasVersion 1 ; gdh:holonicEntropyH 0.109 .
+caps:Isa gdh:hasGDH caps:Isa_GDH .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# FIN — caps_holosemiotica_v3.0.ttl
+# 13MIL v7.0 · OODA-MAS · CAPS Digital · UNIMED Consulting
+# Samuel Carmona Aguirre, MSc · Holomedicina (2014 / UNESCO 2016)
+# 28 junio 2026 · Validar con rdflib + HermiT 1.4.x
+# ═══════════════════════════════════════════════════════════════════════════════
