@@ -1,0 +1,118 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+@prefix caps:    <https://unimed.consulting/ontology/caps#> .
+@prefix holosem: <https://unimed.consulting/ontology/holosemiotica#> .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# Módulo de medición del índice Ψ — versión piloto 1.0
+# Extiende la capa HoloSemiotic de la ontología CAPS Digital HoloSemiótica v3.0
+# con la operacionalización experimental descrita en
+# docs/indice_psi_definicion_operacional.md
+# Samuel Carmona Aguirre, MSc · UNIMED Consulting
+# Fecha: 2026-10-17
+# Estado: propuesta de diseño, pendiente de revisión experta y validación empírica.
+# Este módulo NO operacionaliza ni modifica holosem:cierreOperacional.
+# ═══════════════════════════════════════════════════════════════════════════════
+
+<https://unimed.consulting/ontology/caps/psi/1.0>
+    a owl:Ontology ;
+    owl:versionIRI <https://unimed.consulting/ontology/caps/psi/1.0> ;
+    owl:versionInfo "1.0-piloto" ;
+    rdfs:label "Módulo de medición del índice Ψ (piloto 1.0)"@es ;
+    rdfs:comment "Operacionalización experimental del índice Ψ como índice de articulación semiótica documentada entre niveles relevantes de un caso, en un episodio y ventana de observación definidos. Escala 0-100. No validado empíricamente; los pesos iguales son una convención inicial transparente. La suficiencia observacional se registra en propiedad propia y es distinta del concepto autopoiético de cierre operacional."@es ;
+    owl:imports <https://unimed.consulting/ontology/caps/3.0> ;
+    dcterms:creator "Samuel Carmona Aguirre, MSc" ;
+    dcterms:publisher "UNIMED Consulting" ;
+    dcterms:created "2026-10-17"^^xsd:date ;
+    dcterms:license <http://creativecommons.org/licenses/by-nc-sa/4.0/> .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# CLASES
+# ═══════════════════════════════════════════════════════════════════════════════
+
+holosem:PsiMeasurement a owl:Class ; rdfs:label "Medición del índice Ψ"@es ;
+    rdfs:comment "Medición del índice Ψ (piloto) para un caso, una ventana de observación definida y una versión de fórmula declarada. Siempre se interpreta junto con su perfil de relaciones dirigidas, número de oportunidades, cobertura y procedencia. El escalar nunca se publica solo."@es .
+
+holosem:RelacionDirigida a owl:Class ; rdfs:label "Relación dirigida entre niveles"@es ;
+    rdfs:comment "Par ordenado entre niveles semióticos observado en un caso (p. ej., Biosemiótico → Narrativo-simbólico). Cada instancia registra su puntuación de articulación c_e y el número de oportunidades evaluadas. Las relaciones incluidas se predefinen por alcance del protocolo antes del examen de resultados."@es .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PROPIEDADES DE OBJETO
+# ═══════════════════════════════════════════════════════════════════════════════
+
+holosem:hasPsiMeasurement a owl:ObjectProperty ; rdfs:label "tiene medición Ψ"@es ;
+    rdfs:comment "Asocia un Perfil HoloSemiótico a sus mediciones Ψ. Puede haber varias (una por ventana de observación)."@es ;
+    rdfs:domain holosem:HoloSemioticProfile ; rdfs:range holosem:PsiMeasurement .
+
+holosem:includesRelacionDirigida a owl:ObjectProperty ; rdfs:label "incluye relación dirigida"@es ;
+    rdfs:comment "Relaciones dirigidas incluidas en la medición. Las relaciones excluidas por alcance no se instancian en la medición; su exclusión se declara en la cobertura."@es ;
+    rdfs:domain holosem:PsiMeasurement ; rdfs:range holosem:RelacionDirigida .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PROPIEDADES DE DATOS — medición
+# ═══════════════════════════════════════════════════════════════════════════════
+
+holosem:valorPsi a owl:DatatypeProperty ; rdfs:label "valor Ψ"@es ;
+    rdfs:comment "Escalar 0-100 calculado con la fórmula piloto: Ψ = 100 · Σ(v_e · c_e) / Σ(v_e), con pesos iguales como convención inicial. No estimable si alguna relación incluida no alcanza la suficiencia observacional (n_min = 2 oportunidades evaluables)."@es ;
+    rdfs:domain holosem:PsiMeasurement ; rdfs:range xsd:float .
+
+holosem:noEstimable a owl:DatatypeProperty ; rdfs:label "no estimable"@es ;
+    rdfs:comment "True si alguna relación incluida no alcanzó el mínimo de oportunidades evaluables del protocolo. En ese caso la medición se comunica como 'no estimable' y NO se recalcula excluyendo relaciones en silencio."@es ;
+    rdfs:domain holosem:PsiMeasurement ; rdfs:range xsd:boolean .
+
+holosem:suficienciaObservacional a owl:DatatypeProperty ; rdfs:label "suficiencia observacional"@es ;
+    rdfs:comment "True si todas las relaciones incluidas alcanzaron el mínimo de oportunidades evaluables del protocolo. Concepto de protocolo, distinto del cierre operacional autopoiético (holosem:cierreOperacional), que este módulo no modifica."@es ;
+    rdfs:domain holosem:PsiMeasurement ; rdfs:range xsd:boolean .
+
+holosem:versionFormula a owl:DatatypeProperty ; rdfs:label "versión de fórmula"@es ;
+    rdfs:comment "Versión de la fórmula y la rúbrica usadas (p. ej. 'piloto-1.0'). Cada medición declara su versión; las comparaciones entre mediciones exigen la misma versión."@es ;
+    rdfs:domain holosem:PsiMeasurement ; rdfs:range xsd:string .
+
+holosem:ventanaInicio a owl:DatatypeProperty ; rdfs:label "inicio de ventana"@es ;
+    rdfs:comment "Fecha de inicio de la ventana de observación declarada. No existe Ψ 'de la persona' al margen de ventanas."@es ;
+    rdfs:domain holosem:PsiMeasurement ; rdfs:range xsd:date .
+
+holosem:ventanaFin a owl:DatatypeProperty ; rdfs:label "fin de ventana"@es ;
+    rdfs:comment "Fecha de fin de la ventana de observación declarada."@es ;
+    rdfs:domain holosem:PsiMeasurement ; rdfs:range xsd:date .
+
+holosem:procedenciaRegistro a owl:DatatypeProperty ; rdfs:label "procedencia del registro"@es ;
+    rdfs:comment "Fuente documental de las oportunidades observadas (p. ej. historia clínica, registros de consulta) y evaluadores. Ψ mide articulación documentada: la procedencia es parte del dato."@es ;
+    rdfs:domain holosem:PsiMeasurement ; rdfs:range xsd:string .
+
+holosem:coberturaRelaciones a owl:DatatypeProperty ; rdfs:label "cobertura de relaciones"@es ;
+    rdfs:comment "Formato: 'incluidas suficientemente observadas / incluidas; excluidas por alcance (motivo)'. Distingue ausencia observada, dato faltante y exclusión por alcance; nunca se renormaliza en silencio."@es ;
+    rdfs:domain holosem:PsiMeasurement ; rdfs:range xsd:string .
+
+holosem:numeroOportunidades a owl:DatatypeProperty ; rdfs:label "número de oportunidades"@es ;
+    rdfs:comment "Total de oportunidades de interpretación evaluables en la medición (suma de las de cada relación incluida)."@es ;
+    rdfs:domain holosem:PsiMeasurement ; rdfs:range xsd:integer .
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PROPIEDADES DE DATOS — relación dirigida
+# ═══════════════════════════════════════════════════════════════════════════════
+
+holosem:nivelOrigen a owl:DatatypeProperty ; rdfs:label "nivel de origen"@es ;
+    rdfs:comment "Nivel semiótico de origen de la relación dirigida (biosemiótico, lingüístico-autopoiético, cibernético-reflexivo, narrativo-simbólico o ético-legal). Nota: los niveles semióticos y los holones H-0 a H-4 no tienen correspondencia uno a uno."@es ;
+    rdfs:domain holosem:RelacionDirigida ; rdfs:range xsd:string .
+
+holosem:nivelDestino a owl:DatatypeProperty ; rdfs:label "nivel de destino"@es ;
+    rdfs:comment "Nivel semiótico de destino de la relación dirigida."@es ;
+    rdfs:domain holosem:RelacionDirigida ; rdfs:range xsd:string .
+
+holosem:puntuacionArticulacion a owl:DatatypeProperty ; rdfs:label "puntuación de articulación (c_e)"@es ;
+    rdfs:comment "Media de las puntuaciones q de las oportunidades evaluadas para esta relación: c_e = (1/n_e) · Σ q_er. Escala 0-1."@es ;
+    rdfs:domain holosem:RelacionDirigida ; rdfs:range xsd:float .
+
+holosem:oportunidadesEvaluadas a owl:DatatypeProperty ; rdfs:label "oportunidades evaluadas (n_e)"@es ;
+    rdfs:comment "Número de oportunidades de interpretación evaluables para esta relación dentro de la ventana. Si n_e < n_min, la medición es 'no estimable'."@es ;
+    rdfs:domain holosem:RelacionDirigida ; rdfs:range xsd:integer .
+
+holosem:criterioRubrica a owl:DatatypeProperty ; rdfs:label "criterio de rúbrica"@es ;
+    rdfs:comment "Referencia a los criterios anclados usados (C1 identificación signo-intérprete; C2 traducción entre niveles; C3 trazabilidad de comprobación y efecto), definidos en docs/indice_psi_definicion_operacional.md. Anclajes acumulativos; espaciado igual y promediación en q = (C1+C2+C3)/3 son convención de diseño pendiente de evaluación."@es ;
+    rdfs:domain holosem:PsiMeasurement ; rdfs:range xsd:string .

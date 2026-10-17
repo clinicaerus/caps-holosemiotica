@@ -1,0 +1,55 @@
+{
+  "title": "CAPS Digital HoloSemiótica Ontology v3.1 — ontología OWL para medicina holónica de precisión + módulo de medición del índice Ψ (piloto 1.0)",
+  "description": "Ontología formal OWL 2 que codifica el modelo epistemológico de la Holomedicina como axiomas computables. Capa de validación semántica (Layer 2) del sistema multiagente clínico OODA-MAS (13MIL v7.0). Características de la ontología base v3.0: 5 holones bidireccionales (H-0 a H-4), capa HoloSemiotic con índice Ψ, pipeline de 4 capas (EKO/OWL/HoloVM/13MIL), 5 agentes clínicos, farmacogenómica expandida (14 genes CPIC + 9 vía MTHFR), axioma de supervisión obligatoria (Reglamento de IA de la UE, art. 14) y mapeos a SNOMED-CT, LOINC, FHIR R4, CPIC y OBO. 732 tripletas, 46 clases OWL, 21 propiedades de objeto, 99 propiedades de datos, 28 individuos nombrados. La v3.1 añade el módulo caps_psi_measurement_v1_0.ttl: esquema ontológico declarativo (clases PsiMeasurement y RelacionDirigida con sus propiedades) que representa la operacionalización piloto experimental del índice Ψ —rúbrica anclada de tres criterios, fórmula de agregación con pesos iguales como convención transparente, reglas de datos faltantes y no estimabilidad— según la especificación de docs/indice_psi_definicion_operacional.md. Estado: propuesta de diseño pendiente de revisión experta y validación empírica. El índice Ψ no está validado; el módulo es una representación declarativa y no calcula la fórmula ni impone restricciones numéricas. La especificación del índice Ψ fue elaborada con asistencia de IA a partir del planteamiento del autor y requiere su revisión sustantiva.",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Carmona Aguirre, Samuel",
+      "affiliation": "UNIMED Consulting, Barcelona, Spain",
+      "orcid": "0000-0003-3371-853X"
+    }
+  ],
+  "keywords": [
+    "ontology",
+    "OWL",
+    "precision medicine",
+    "personalized medicine",
+    "pharmacogenomics",
+    "holonic systems",
+    "Holomedicina",
+    "holosemiótica",
+    "semiosis",
+    "clinical decision support",
+    "semantic web",
+    "FHIR",
+    "SNOMED-CT",
+    "LOINC",
+    "CPIC",
+    "EU AI Act",
+    "multi-agent system",
+    "digital twin",
+    "neurodevelopmental disorders",
+    "ADHD",
+    "MTHFR",
+    "methylation cycle"
+  ],
+  "license": {
+    "id": "cc-by-nc-sa-4.0"
+  },
+  "language": "spa",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/clinicaerus/caps-holosemiotica",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/ClawBio/ClawBio",
+      "relation": "references",
+      "scheme": "url"
+    }
+  ],
+  "version": "3.1",
+  "publication_date": "2026-10-17",
+  "access_right": "open"
+}

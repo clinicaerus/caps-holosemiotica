@@ -129,6 +129,25 @@ This ontology includes a formal **mandatory supervision axiom** (`caps:Supervisi
 - **CAPS Digital instruments**: [clinicaerus.github.io/caps-digital](https://clinicaerus.github.io/caps-digital/)
 - **Holomedicina®**: Registered intellectual property (PI 02/2014/2385, UNESCO 2016)
 
+## Índice Ψ — módulo de medición (piloto 1.0)
+
+La versión v3.1 del repositorio incorpora `caps_psi_measurement_v1_0.ttl`: un módulo que extiende la capa HoloSemiotic con una **representación declarativa de la operacionalización experimental del índice Ψ** como índice de articulación semiótica documentada entre niveles relevantes de un caso, en un episodio y una ventana de observación definidos (escala 0-100).
+
+- **Especificación completa:** `docs/indice_psi_definicion_operacional.md` (rúbrica anclada de tres criterios, fórmula de agregación, reglas de datos faltantes y no estimabilidad, ejemplo numérico y plan de validación en siete fases).
+- **Estado:** propuesta de diseño pendiente de revisión experta y validación empírica. Los pesos iguales son una convención inicial transparente, no un resultado empírico.
+- **Integridad:** el módulo no operacionaliza ni modifica `holosem:cierreOperacional`; la suficiencia observacional se registra en la propiedad propia `holosem:suficienciaObservacional`.
+- **Versionado:** el escalar Ψ se publica siempre con su perfil de relaciones dirigidas, número de oportunidades evaluadas, cobertura y procedencia.
+
+```bibtex
+@software{carmona_aguirre_2026_psi_module,
+  author       = {Carmona Aguirre, Samuel},
+  title        = {CAPS Digital HoloSemiótica — Módulo de medición del índice Ψ (piloto 1.0)},
+  year         = {2026},
+  publisher    = {Zenodo},
+  url          = {https://github.com/clinicaerus/caps-holosemiotica}
+}
+```
+
 ## Citation
 
 ```bibtex

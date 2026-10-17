@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this ontology, please cite it as below."
 type: software
 title: "CAPS Digital HoloSemiótica Ontology"
-version: "3.0"
-date-released: "2026-06-28"
+version: "3.1"
+date-released: "2026-10-17"
 license: CC-BY-NC-SA-4.0
 repository-code: "https://github.com/clinicaerus/caps-holosemiotica"
 url: "https://unimed-consulting.es"
